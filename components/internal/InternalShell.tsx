@@ -5,7 +5,7 @@ import { LayoutDashboard, UsersRound, Mail, FileText, LogOut, ShieldCheck } from
 
 export function InternalShell({ role, children, logoutAction }: { role: "Agent" | "Administrator"; children: ReactNode; logoutAction: () => Promise<void> }) {
  const admin=role==="Administrator";
- const links=admin?[{href:"/admin",label:"Customers",icon:UsersRound},{href:"/admin/communications",label:"Communications",icon:Mail},{href:"/admin/communications/templates",label:"Templates",icon:FileText}]:[{href:"/portal",label:"Workspace",icon:LayoutDashboard}];
+ const links=admin?[{href:"/admin",label:"Customers",icon:UsersRound},{href:"/admin/communications",label:"Communications",icon:Mail},{href:"/admin/communications/templates",label:"Templates",icon:FileText},{href:"/admin/guides",label:"Pages",icon:LayoutDashboard}]:[{href:"/portal",label:"Workspace",icon:LayoutDashboard}];
  return <div className="internal-root crm-root">
    <aside className="crm-sidebar" aria-label="Workspace navigation">
      <Link className="crm-brand" href={admin?"/admin":"/portal"}><Image src="/cybershield-logo.png" alt="CyberShield" width={164} height={46} priority /></Link>

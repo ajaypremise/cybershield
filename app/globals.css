@@ -163,3 +163,15 @@ form label{display:block;color:#cbd5e1;font-size:.78rem;font-weight:600}form inp
 .crm-root .crm-agreements{margin-top:18px}
 .crm-root .crm-agreements .audit-list{padding:14px}
 .crm-root .summary-grid{margin-top:16px}
+
+/* Guide studio and shared public resource template */
+.guide-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(245px,320px);gap:clamp(1rem,5vw,4rem);align-items:start}
+.guide-grid article h2{font-size:1.65rem;margin:1.5rem 0 1rem}
+.guide-steps{list-style:none;padding:0;margin:0 0 2rem;display:grid;gap:1rem}
+.guide-steps li{display:flex;align-items:flex-start;gap:1rem;background:white;border:1px solid var(--cs-line,#ddd);padding:1.25rem;border-radius:14px;color:#272721}
+.guide-number{display:grid;place-items:center;width:2rem;height:2rem;flex:none;border-radius:99px;background:#e4f2fb;color:#165d8c;font-weight:bold}
+.guide-steps h3{font-size:1.1rem;font-weight:700;margin:0 0 .5rem}.guide-steps p{margin:0;line-height:1.65}
+.guide-aside{position:sticky;top:6rem}.guide-aside .button-primary{color:white!important}.guide-sources{padding-left:1.25rem;list-style:disc}.guide-sources a{color:#176891;text-decoration:underline;overflow-wrap:anywhere}
+.guide-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:1rem}.guide-cards a{display:block;text-decoration:none}.guide-cards h2{font-weight:700;font-size:1.25rem;margin:.5rem 0}
+.guide-admin-grid{display:grid;grid-template-columns:minmax(190px,260px) minmax(0,1fr);gap:1rem;align-items:start}.guide-admin-list{list-style:none;padding:0;margin:1rem 0}.guide-admin-list li{display:grid;gap:.25rem;padding:.7rem 0;border-bottom:1px solid #d8e0e7;overflow-wrap:anywhere}.guide-admin-list small{font-size:.75rem}.guide-admin-grid details{padding:.8rem;border:1px solid #d8e0e7;border-radius:.5rem}.guide-admin-grid summary{cursor:pointer;font-weight:600}.guide-admin-grid details label{margin-top:.6rem}.guide-publish{margin-top:1.5rem;border-top:1px solid #d8e0e7;padding-top:1.5rem}.guide-review{display:flex!important;align-items:flex-start;gap:.5rem}.guide-review input{width:auto!important}
+@media(max-width:800px){.guide-grid,.guide-admin-grid{grid-template-columns:1fr}.guide-aside{position:static}.guide-admin-grid .internal-card{min-width:0}}

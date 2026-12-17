@@ -9,11 +9,14 @@ function entries(form:FormData, prefix:string, count:number) {
  return Array.from({length:count},(_,i)=>({title:field(form,prefix+"Title"+i),body:field(form,prefix+"Body"+i)})).filter(x=>x.title||x.body);
 }
 function location(slug:string, status?:string){return "/admin/guides?"+new URLSearchParams({...(slug?{slug}:{}),...(status?{status}:{})}).toString();}
-function refresh(slug:string){revalidatePath("/guides");revalidatePath("/guides/"+slug);revalidatePath("/sitemap.xml");revalidatePath("/admin/guides");}
+function refresh(slug:string){revalidatePath("/");revalidatePath("/guides");revalidatePath("/guides/"+slug);revalidatePath("/sitemap.xml");revalidatePath("/admin/guides");}
 export async function saveDraftAction(form:FormData){
  await validateAdminCsrf(field(form,"csrfToken"));
  const slug=field(form,"slug");
+ const diagram=Array.from({length:3},(_,i)=>field(form,"diagram"+i));
+ const referral=field(form,"referral");
  const guide=guideSchema.safeParse({
+   ...(diagram.some(Boolean)?{diagram}:{}),...(referral?{referral}:{}),
    slug,title:field(form,"title"),seoTitle:field(form,"seoTitle"),description:field(form,"description"),
    summary:field(form,"summary"),audience:field(form,"audience"),category:field(form,"category"),
    steps:entries(form,"step",8),faqs:entries(form,"faq",6),

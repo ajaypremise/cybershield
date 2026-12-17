@@ -4,7 +4,7 @@ import { requireAdmin } from "@/lib/auth";
 import { InternalShell } from "@/components/internal/InternalShell";
 import { adminLogoutAction } from "@/app/admin/login/actions";
 import { allDraftSlugs, draftGuide, publishedGuide, allPublishedGuides } from "@/lib/guide-store";
-import { guideSlug, checkGuide } from "@/lib/guide-content";
+import { guideSlug, checkGuide, guideCategories } from "@/lib/guide-content";
 import { prisma } from "@/lib/db";
 import { publishAction, saveDraftAction, withdrawAction } from "./actions";
 export const metadata:Metadata={title:"Page studio",robots:{index:false,follow:false}};
@@ -40,11 +40,12 @@ export default async function Page({searchParams}:{searchParams:Promise<{slug?:s
     {area("Search result description (70–165 characters)","description",d?.description??"",165)}
     {area("Opening summary","summary",d?.summary??"",600)}
     <label>Audience<select name="audience" defaultValue={d?.audience??"Business"}>{["Home","Business","Home and business"].map(x=><option key={x}>{x}</option>)}</select></label>
-    <label>Category<select name="category" defaultValue={d?.category??"Account security"}>{["Network security","Account security","Device security","Privacy"].map(x=><option key={x}>{x}</option>)}</select></label>
+    <label>Category<select name="category" defaultValue={d?.category??"Account security"}>{guideCategories.map(x=><option key={x}>{x}</option>)}</select></label>
     <h3>Practical steps (at least three)</h3>
     {Array.from({length:8},(_,i)=><details key={i} open={i<3||!!d?.steps[i]}><summary>Step {i+1}</summary>{input("Heading","stepTitle"+i,d?.steps[i]?.title??"",120,i<3)}{area("Instructions","stepBody"+i,d?.steps[i]?.body??"",1200,i<3)}</details>)}
     <h3>Frequently asked questions (at least two)</h3>
     {Array.from({length:6},(_,i)=><details key={i} open={i<2||!!d?.faqs[i]}><summary>Question {i+1}</summary>{input("Question","faqTitle"+i,d?.faqs[i]?.title??"",120,i<2)}{area("Answer","faqBody"+i,d?.faqs[i]?.body??"",1200,i<2)}</details>)}
+    <h3>Optional diagram and referral</h3>{Array.from({length:3},(_,i)=>input("Diagram label "+(i+1),"diagram"+i,d?.diagram?.[i]??"",80,false))}{area("When to contact the official provider","referral",d?.referral??"",400,false)}
     <h3>Reliable references (at least one)</h3>
     {Array.from({length:5},(_,i)=><details key={i} open={i===0||!!d?.sources[i]}><summary>Source {i+1}</summary>{input("Source name","sourceTitle"+i,d?.sources[i]?.title??"",120,i===0)}<label>HTTPS source URL<input name={"sourceUrl"+i} type="url" defaultValue={d?.sources[i]?.url??""} maxLength={500} required={i===0}/></label></details>)}
     <button type="submit" className="internal-primary">Save draft</button>

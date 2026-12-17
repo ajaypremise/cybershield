@@ -1,8 +1,9 @@
-import Link from "next/link";
-import { BookOpen } from "lucide-react";
-import { Breadcrumbs, PageHero, SiteShell } from "@/components/public/SiteShell";
+import { Breadcrumbs, PageHero, SiteShell, SectionHeading } from "@/components/public/SiteShell";
+import { GuideDirectory } from "@/components/public/GuideDirectory";
+import { GuidePicker } from "@/components/public/GuidePicker";
+import { groupGuides } from "@/lib/guide-groups";
 import { allPublishedGuides } from "@/lib/guide-store";
 import { publicMetadata } from "@/lib/public-metadata";
-export const dynamic = "force-dynamic";
-export const metadata = publicMetadata("Cybersecurity Guides & Checklists","Browse practical cybersecurity guides and checklists for Australian homes and businesses.","/guides");
-export default async function Page(){const guides=await allPublishedGuides();return <SiteShell><PageHero eyebrow="CyberShield resources" title="Cybersecurity guides and checklists" copy="Plain-English resources to help you understand security settings, accounts and devices."/><Breadcrumbs items={[[ "Home", "/" ],["Guides","/guides"]]}/><section className="public-section light-section no-top"><div className="public-wrap guide-cards">{guides.map(({guide})=><Link href={"/guides/"+guide.slug} key={guide.slug} className="feature-card"><BookOpen size={26}/><p className="eyebrow">{guide.category}</p><h2>{guide.title}</h2><p>{guide.description}</p></Link>)}{guides.length===0&&<p>No guides are published yet.</p>}</div></section></SiteShell>;}
+export const dynamic="force-dynamic";
+export const metadata=publicMetadata("IT and Cybersecurity Help Centre","Browse practical guides and interactive checklists for Wi-Fi, computers, printers, streaming, network security and online privacy.","/guides");
+export default async function Page(){const guides=(await allPublishedGuides()).map(item=>item.guide);return <SiteShell><PageHero eyebrow="CyberShield help centre" title="Technology guides and checklists" copy="Plain-English resources to help you understand your devices, accounts and security settings. Choose a topic and follow its practical steps."/><Breadcrumbs items={[["Home","/"],["Guides","/guides"]]}/><section className="public-section cs-light no-top"><div className="public-wrap"><GuidePicker directory={groupGuides(guides).map(({group,guides})=>({group,guides:guides.map(({slug,title})=>({slug,title}))}))}/></div></section><section className="public-section cs-soft"><div className="public-wrap"><SectionHeading eyebrow="All guides" title="Browse by topic"/><GuideDirectory guides={guides}/></div></section></SiteShell>;}

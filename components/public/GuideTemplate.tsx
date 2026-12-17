@@ -1,25 +1,21 @@
 import Link from "next/link";
-import { ArrowRight, BookOpen, ShieldCheck } from "lucide-react";
-import { Breadcrumbs, CallButton, FAQAccordion, PageHero, SectionHeading, SiteShell } from "@/components/public/SiteShell";
+import { ArrowRight, BookOpen, ShieldCheck, Globe, Router, Monitor, Printer, Tv, LockKeyhole } from "lucide-react";
+import { Breadcrumbs, CallButton, FAQAccordion, SiteShell } from "@/components/public/SiteShell";
+import { GuideChecklist } from "@/components/public/GuideChecklist";
+import { guideGroup } from "@/lib/guide-groups";
 import type { Guide } from "@/lib/guide-content";
-
-export function GuideTemplate({ guide, related = [], preview = false }: { guide: Guide; related?: Guide[]; preview?: boolean }) {
- const path = "/guides/" + guide.slug;
- const contact = "/contact?from=" + encodeURIComponent(guide.slug);
- return <SiteShell>
-  {preview && <div className="public-wrap" style={{padding:"1rem",background:"#fef3c7",color:"#78350f"}}>Private preview — not published by this action.</div>}
-  <PageHero eyebrow={guide.category + " · " + guide.audience} title={guide.title} copy={guide.summary}>
-   <div className="button-row"><Link className="button-secondary" href="#checklist">View checklist<ArrowRight size={17}/></Link>{!preview && <CallButton/>}</div>
-  </PageHero>
-  <Breadcrumbs items={[[ "Home", "/" ], ["Guides", "/guides"], [guide.title, path]]}/>
-  <section className="public-section light-section no-top" id="checklist"><div className="public-wrap guide-grid">
-    <article><SectionHeading eyebrow="Practical guidance" title="What to review"/>
-     <ol className="guide-steps">{guide.steps.map((step,i)=><li key={i}><span className="guide-number">{i+1}</span><div><h3>{step.title}</h3><p>{step.body}</p></div></li>)}</ol>
-     <h2>Common questions</h2><FAQAccordion items={guide.faqs.map(item=>({question:item.title,answer:item.body}))}/>
-     <h2 style={{marginTop:"2rem"}}>Further reading</h2><ul className="guide-sources">{guide.sources.map((source,i)=><li key={i}><a href={source.url} target="_blank" rel="noopener noreferrer">{source.title}</a></li>)}</ul>
-    </article>
-    <aside className="contact-panel guide-aside"><ShieldCheck size={30}/><h2>Need guidance?</h2><p>CyberShield is an independent service provider. Discuss your actual needs; scope and pricing are agreed before any work.</p>{!preview && <><Link className="button-primary" href={contact}>Send an enquiry<ArrowRight size={17}/></Link><CallButton/></>}<small>Never share passwords or recovery codes. This guide is information, not a device scan.</small></aside>
-  </div></section>
-  {related.length>0 && <section className="public-section light-section"><div className="public-wrap"><SectionHeading eyebrow="More resources" title="Related guides"/><div className="guide-cards">{related.map(item=><Link key={item.slug} href={"/guides/"+item.slug} className="feature-card"><BookOpen size={23}/><h3>{item.title}</h3><p>{item.description}</p></Link>)}</div></div></section>}
- </SiteShell>;
+function Diagram({guide}:{guide:Guide}){
+ const group=guideGroup(guide.category);
+ const middle=group==="Printers"?Printer:group==="Smart TV & Streaming"?Tv:group==="Accounts & Privacy"?LockKeyhole:Router;
+ const labels=guide.diagram??["Your devices","Security settings","Your accounts"];
+ const iconList=[Globe,middle,Monitor];
+ return <section className="cs-diagram"><h2>What to review</h2><div className="cs-diagram-nodes">{labels.map((label,i)=>{const Icon=iconList[i];return <div className="cs-diagram-item" key={i}><div><Icon size={34}/><strong>{label}</strong></div>{i<labels.length-1&&<ArrowRight size={20} aria-hidden/>}</div>})}</div><p>These are areas you can review using the appropriate official instructions. The diagram does not indicate a detected fault.</p></section>;
+}
+export function GuideTemplate({guide,related=[],preview=false}:{guide:Guide;related?:Guide[];preview?:boolean}){
+ const path="/guides/"+guide.slug,contact="/contact?from="+encodeURIComponent(guide.slug);
+ return <SiteShell>{preview&&<div className="public-wrap" style={{padding:"1rem",background:"#fef3c7",color:"#78350f"}}>Private preview — not published.</div>}
+ <section className="cs-guide-hero"><Breadcrumbs items={[["Home","/"],["Guides","/guides"],[guide.title,path]]}/><div className="public-wrap cs-guide-head"><div><p className="eyebrow">{guideGroup(guide.category)} · {guide.audience}</p><h1>{guide.title}</h1><p>{guide.summary}</p><div className="button-row"><Link className="cs-primary" href="#checklist">View checklist<ArrowRight size={17}/></Link>{!preview&&<CallButton/>}</div></div>{!preview&&<aside className="cs-guide-contact"><h2>Prefer to speak with someone?</h2><p>Discuss your requirements. Scope and pricing are agreed before any paid service.</p><CallButton/><Link className="cs-outline" href={contact}>Send an enquiry<ArrowRight size={16}/></Link></aside>}</div></section>
+ <section className="public-section cs-soft no-top" id="checklist"><div className="public-wrap guide-grid cs-content-grid"><article><section className="cs-guide-panel"><h2>Your checklist</h2><GuideChecklist key={guide.slug} steps={guide.steps}/></section><Diagram guide={guide}/><section className="cs-guide-panel"><h2>Who to contact</h2><p>{guide.referral??"Use the official provider or manufacturer for account access, activation, billing or warranty."}</p><p>CyberShield is an independent service provider, not your manufacturer or account provider. Professional assistance is optional and subject to agreed scope and pricing.</p></section><section className="cs-guide-panel"><h2>Common questions</h2><FAQAccordion items={guide.faqs.map(item=>({question:item.title,answer:item.body}))}/></section><section className="cs-guide-panel"><h2>Official references</h2><ul className="guide-sources">{guide.sources.map((source,i)=><li key={i}><a href={source.url} target="_blank" rel="noopener noreferrer">{source.title}</a></li>)}</ul></section>{related.length>0&&<section className="cs-guide-panel"><h2>Related guides</h2><ul className="cs-related">{related.map(item=><li key={item.slug}><Link href={"/guides/"+item.slug}>{item.title}<ArrowRight size={16}/></Link></li>)}</ul><Link className="text-link" href="/guides">Explore all guides<ArrowRight size={16}/></Link></section>}</article><aside className="cs-guide-aside">
+ <div className="cs-guide-panel"><ShieldCheck size={27}/><h3>Keep your information private</h3><p>Never share passwords, recovery codes, identity documents or payment-card details.</p><p>Guides are informational and do not detect problems on your device.</p></div><div className="cs-guide-panel cs-side-identity"><h3>CYBERSHIELD PTY LIMITED</h3><p>ABN 67 672 789 409 · Independent Australian provider</p><a href="https://abr.business.gov.au/ABN/View?abn=67672789409" target="_blank" rel="noopener noreferrer">Verify business registration ↗</a><a href="https://maps.app.goo.gl/vtdTqXHNJb9hAexX8?g_st=ic" target="_blank" rel="noopener noreferrer">Google Maps &amp; reviews ↗</a></div>{!preview&&<div className="cs-guide-panel"><h3>Need more guidance?</h3><p>Share what you have already tried and discuss next steps.</p><CallButton/><Link className="cs-outline" href={contact}>Send an enquiry<ArrowRight size={16}/></Link></div>}</aside></div></section>
+ {!preview&&<section className="public-section cs-light"><div className="public-wrap cs-directory-heading"><span className="cs-icon"><BookOpen size={24}/></span><div><h2>Find more technology guidance</h2><Link className="text-link" href="/guides">Browse the help centre<ArrowRight size={16}/></Link></div></div></section>}</SiteShell>;
 }

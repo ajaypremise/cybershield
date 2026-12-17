@@ -4,12 +4,15 @@ export const guideSlug = z.string().min(3).max(80).regex(/^[a-z0-9]+(?:-[a-z0-9]
 const text = (min: number, max: number) => z.string().trim().min(min).max(max);
 const entry = z.object({ title: text(3, 120), body: text(25, 1200) });
 const source = z.object({ title: text(3, 120), url: z.string().url().max(500).refine(value => { try { const url = new URL(value); return url.protocol === "https:" && !url.username && !url.password; } catch { return false; } }, "Use a public HTTPS link") });
+export const guideCategories = ["Network security", "Account security", "Device security", "Privacy", "Wi-Fi & Internet", "Computers & Devices", "Printers", "Smart TV & Streaming"] as const;
 export const guideSchema = z.object({
   slug: guideSlug, title: text(12, 100), seoTitle: text(12, 65), description: text(70, 165),
   summary: text(70, 600), audience: z.enum(["Home", "Business", "Home and business"]),
-  category: z.enum(["Network security", "Account security", "Device security", "Privacy"]),
+  category: z.enum(guideCategories),
   steps: z.array(entry).min(3).max(8), faqs: z.array(entry).min(2).max(6),
   sources: z.array(source).min(1).max(5),
+  diagram: z.array(text(3, 80)).length(3).optional(),
+  referral: text(25, 400).optional(),
 });
 export type Guide = z.infer<typeof guideSchema>;
 

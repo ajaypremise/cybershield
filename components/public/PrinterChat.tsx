@@ -14,7 +14,8 @@ export function PrinterChat({brand}:{brand:PrinterBrand}){
  useEffect(()=>{active.current=true;return()=>{active.current=false;requested.current=false;window.clearTimeout(timer.current);const api=(window as ChatWindow).$crisp;api?.push(["off","chat:opened"]);api?.push(["off","chat:closed"]);api?.push(["do","chat:close"]);api?.push(["do","chat:hide"]);};},[]);
  function openChat(){
   const w=window as ChatWindow;
-  const api:CrispApi=w.$crisp??(w.$crisp=[]);
+  const queue:unknown[][]=[];
+  const api:CrispApi=w.$crisp??(w.$crisp=queue);
   w.CRISP_WEBSITE_ID=websiteId;
   requested.current=true;
   setStatus("loading");

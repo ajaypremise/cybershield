@@ -278,3 +278,6 @@ form label{display:block;color:#cbd5e1;font-size:.78rem;font-weight:600}form inp
 
 /* Keep illustrative product photography within its own reserved area. */
 .public-site-shell .cs-product-image{position:relative;display:block;flex:0 0 auto;width:100%;overflow:hidden;aspect-ratio:1.45;height:auto;background:#c6d7e6}.public-site-shell .cs-product-image img{position:absolute;inset:0;width:100%;height:100%;max-width:100%;max-height:100%;object-fit:contain}.public-site-shell .cs-product-copy{position:relative;z-index:1;background:white;flex:1 1 auto}.public-site-shell .included-panel h2{font-size:clamp(1.35rem,2.6vw,1.8rem);font-weight:700}.public-site-shell .footer-main{align-items:start}
+
+/* Business project directory */
+.business-services-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px}.business-services-grid .service-card-premium{display:flex;flex-direction:column}.business-services-grid .text-link{margin-top:auto;padding-top:12px}.page-hero .button-row{margin-top:24px;flex-wrap:wrap}.page-hero .button-secondary,.page-hero>.public-wrap>.cs-primary{margin-top:20px}.public-site-shell .cs-primary{white-space:normal}@media(max-width:1050px){.business-services-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:680px){.business-services-grid{grid-template-columns:1fr;gap:16px}}

@@ -11,7 +11,7 @@ export function PrinterChat({brand}:{brand:PrinterBrand}){
  const active=useRef(true);
  const requested=useRef(false);
  const timer=useRef<number|undefined>(undefined);
- useEffect(()=>{active.current=true;return()=>{active.current=false;requested.current=false;window.clearTimeout(timer.current);const api=(window as ChatWindow).$crisp;api?.push(["off","chat:opened"]);api?.push(["off","chat:closed"]);api?.push(["do","chat:close"]);api?.push(["do","chat:hide"]);};},[]);
+ useEffect(()=>{active.current=true;return()=>{active.current=false;requested.current=false;window.clearTimeout(timer.current);const api=(window as ChatWindow).$crisp;api?.push(["off","chat:opened"]);};},[]);
  function openChat(){
   const w=window as ChatWindow;
   const queue:unknown[][]=[];
@@ -20,14 +20,12 @@ export function PrinterChat({brand}:{brand:PrinterBrand}){
   requested.current=true;
   setStatus("loading");
   const fail=()=>{requested.current=false;window.clearTimeout(timer.current);if(active.current)setStatus("failed");};
-  const opened=()=>{if(!active.current||!requested.current){w.$crisp?.push(["do","chat:close"]);w.$crisp?.push(["do","chat:hide"]);return;}requested.current=false;window.clearTimeout(timer.current);setStatus("idle");if(Array.isArray(w.dataLayer))w.dataLayer.push({event:"printer_chat_open",printer_brand:brand});};
+  const opened=()=>{if(!active.current||!requested.current)return;requested.current=false;window.clearTimeout(timer.current);setStatus("idle");if(Array.isArray(w.dataLayer))w.dataLayer.push({event:"printer_chat_open",printer_brand:brand});};
   window.clearTimeout(timer.current);
   timer.current=window.setTimeout(fail,16000);
   try{
    api.push(["off","chat:opened"]);
-   api.push(["off","chat:closed"]);
    api.push(["on","chat:opened",opened]);
-   api.push(["on","chat:closed",()=>{w.$crisp?.push(["do","chat:hide"]);}]);
    api.push(["do","chat:show"]);
    if(api.is?.("chat:opened")){opened();return;}
    api.push(["do","chat:open"]);

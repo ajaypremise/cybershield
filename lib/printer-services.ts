@@ -13,3 +13,19 @@ export const printerServices = {
 export type PrinterBrand = keyof typeof printerServices;
 export function isPrinterBrand(value:string):value is PrinterBrand{return Object.prototype.hasOwnProperty.call(printerServices,value);}
 export const printerNeeds=["New office printer installation","Office Wi-Fi / network configuration","Connect office computers","Shared printing and scanning","Other business printer project"] as const;
+
+export type PrinterNeed = (typeof printerNeeds)[number];
+export function printerVariant(brand:PrinterBrand, value: string|string[]|undefined){
+ const s=printerServices[brand];
+ const key=typeof value==="string"?value.trim().toLowerCase():"";
+ switch(key){
+ case "network":
+  return {lead:"Need to connect your",heading:s.brand+" office printer to your network?",intro:"Configure compatible "+s.brand+" office printers for your workplace Wi-Fi or wired network and agree on network access requirements.",details:"We assess your office network, compatible printer model and connection requirements.",need:printerNeeds[1]};
+ case "computers":
+  return {lead:"Need to connect your",heading:s.brand+" printer to office computers?",intro:"Connect compatible "+s.brand+" printers to employee computers and configure business printing across supported operating systems.",details:"We review your workplace computers, compatible drivers and printer connection options.",need:printerNeeds[2]};
+ case "scanning":
+  return {lead:"Need to configure",heading:s.brand+" office printing and scanning?",intro:"Plan shared printing and supported document-scanning workflows for your team using compatible "+s.brand+" business equipment.",details:"We review your workplace's shared printing and document-scanning requirements.",need:printerNeeds[3]};
+ default:
+  return {lead:"Need help setting up your",heading:s.brand+" office printer?",intro:s.intro,details:s.details,need:printerNeeds[0]};
+ }
+}

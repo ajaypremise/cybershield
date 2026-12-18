@@ -3,13 +3,13 @@ import {useState} from "react";
 import Link from "next/link";
 import {ArrowRight,CheckCircle2,Phone,Printer,Wifi,Monitor,Network,MessageCircle} from "lucide-react";
 import {printerCallback} from "@/app/business/printers/actions";
-import {printerNeeds,type PrinterBrand} from "@/lib/printer-services";
+import {printerNeeds,type PrinterBrand,type PrinterNeed} from "@/lib/printer-services";
 const icons=[Printer,Wifi,Monitor,Network,MessageCircle];
 type Outcome=Awaited<ReturnType<typeof printerCallback>>;
 function emit(action:string,brand:PrinterBrand){const w=window as Window & {dataLayer?:Record<string,unknown>[]};if(Array.isArray(w.dataLayer))w.dataLayer.push({event:action,printer_brand:brand});window.dispatchEvent(new CustomEvent(action,{detail:{printer_brand:brand}}));}
 export function PrinterContactButtons({brand,sticky=false}:{brand:PrinterBrand;sticky?:boolean}){return <div className={sticky?"printer-mobile-actions":"printer-contact-actions"}><a className="printer-primary" href="tel:+61468258207" aria-label="Call CyberShield on 0468 258 207" onClick={()=>emit("printer_call_click",brand)}><Phone size={20}/>{sticky?"Call now":<span><span className="printer-call-prefix">Call </span>0468 258 207</span>}</a><a className="printer-secondary" href="#callback"><MessageCircle size={20}/>Request callback</a></div>}
-export function PrinterCallback({brand}:{brand:PrinterBrand}){
- const [need,setNeed]=useState<(typeof printerNeeds)[number]>(printerNeeds[0]);
+export function PrinterCallback({brand,initialNeed=printerNeeds[0]}:{brand:PrinterBrand;initialNeed?:PrinterNeed}){
+ const [need,setNeed]=useState<PrinterNeed>(initialNeed);
  const [status,setStatus]=useState<Outcome>();
  const [pending,setPending]=useState(false);
  async function submit(e:React.FormEvent<HTMLFormElement>){e.preventDefault();if(pending)return;const data=new FormData(e.currentTarget);setPending(true);setStatus(undefined);try{const result=await printerCallback(data);setStatus(result);if(result==="received")emit("printer_callback_received",brand);}catch{setStatus("failed");}finally{setPending(false);}}

@@ -39,5 +39,5 @@ export function PrinterChat({brand}:{brand:PrinterBrand}){
    document.head.appendChild(script);
   }catch{fail();}
  }
- return <div className="printer-chat-entry"><button type="button" className="printer-chat-action" onClick={openChat} disabled={status==="loading"}><MessageCircle size={19}/><span>{status==="loading"?"Opening chat…":"Chat with our team"}</span><ArrowRight size={17}/></button>{status==="failed"&&<p role="status">Chat could not load. Please <a href="#callback">request a callback</a> or <a href="tel:+61468258207">call us</a>.</p>}</div>;
+ return <div className="printer-chat-entry"><button type="button" className="printer-chat-action" onClick={openChat} disabled={status==="loading"}><MessageCircle size={19}/><span>{status==="loading"?"Opening chat…":"Chat with our team"}</span><ArrowRight size={17}/></button>{status==="failed"&&<p role="status">Chat could not load. Please <a href="#callback">request a callback</a> or <a href="tel:+61480811159">call us</a>.</p>}</div>;
 }

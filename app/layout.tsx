@@ -27,7 +27,7 @@ const structured = {
       description,
       logo: origin + "/cybershield-icon.png",
       email: "info@cybershieldau.com.au",
-      telephone: "+61468258207",
+      telephone: "+61480811159",
       identifier: [
         { "@type": "PropertyValue", propertyID: "ABN", value: "67672789409" },
         { "@type": "PropertyValue", propertyID: "ACN", value: "672789409" }

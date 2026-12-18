@@ -291,3 +291,7 @@ form label{display:block;color:#cbd5e1;font-size:.78rem;font-weight:600}form inp
 
 /* Optional chat opens on demand; preserves the two primary mobile buttons. */
 .printer-chat-entry{max-width:540px;margin:10px 0 15px}.printer-chat-action{display:flex;align-items:center;justify-content:center;gap:9px;width:100%;padding:12px 14px;min-height:46px;background:#fff;border:1px solid #b9cdef;border-radius:10px;color:#1452b5;font-weight:750;cursor:pointer}.printer-chat-action:hover{background:#eef5ff}.printer-chat-action span{flex:0 1 auto}.printer-chat-action:disabled{opacity:.65;cursor:wait}.printer-chat-entry p{font-size:.88rem;color:#42566b;margin:8px 0}.printer-chat-entry p a{text-decoration:underline;color:#175bdc}@media(max-width:760px){.printer-chat-entry{max-width:none}.printer-chat-action{font-size:.9rem}}
+
+/* Desktop hero contact buttons share the same width as the chat action. */
+@media(min-width:761px){.printer-landing .printer-hero .printer-contact-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));width:100%;max-width:540px;gap:12px}.printer-landing .printer-hero .printer-contact-actions>a{width:100%;min-width:0;white-space:nowrap;gap:7px;padding:12px 9px;font-size:clamp(.8rem,1.3vw,1rem)}.printer-landing .printer-hero .printer-contact-actions>a>svg{flex-shrink:0;width:18px;height:18px}.printer-landing .printer-hero .printer-chat-entry{width:100%;max-width:540px}}
+@media(min-width:761px) and (max-width:960px){.printer-landing .printer-hero .printer-contact-actions .printer-call-prefix{display:none}}

@@ -3,7 +3,7 @@ on:
   pull_request:
     branches: [main]
     paths:
-      - 'app/digital/growth-pilot/**'
+      - 'app/digital/**'
       - 'lib/growth-pilot.ts'
       - 'tests/growth-pilot.test.ts'
       - '.github/workflows/growth-pilot.yml'
@@ -17,8 +17,8 @@ jobs:
           node-version: '22'
       - run: npm install --no-audit --no-fund
       - run: npx vitest run tests/growth-pilot.test.ts
-      - run: npx eslint app/digital/growth-pilot lib/growth-pilot.ts tests/growth-pilot.test.ts
-  mobile:
+      - run: npx eslint app/digital lib/growth-pilot.ts tests/growth-pilot.test.ts
+  responsive:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -39,27 +39,47 @@ jobs:
           import { chromium } from 'playwright';
           import assert from 'node:assert/strict';
           const browser = await chromium.launch({ headless: true });
-          const page = await browser.newPage({ viewport: { width: 390, height: 844 }, isMobile: true, deviceScaleFactor: 2, hasTouch: true });
           try {
-            for (const variant of ['epoxy', 'garage-doors', 'unknown']) {
-              const response = await page.goto('http://127.0.0.1:3000/digital/growth-pilot?industry=' + variant, { waitUntil: 'networkidle' });
-              assert.equal(response.status(), 200);
-              await page.locator('h1').waitFor();
-              const h1 = await page.locator('h1').innerText();
-              assert.match(h1, /Zero Management Fees/);
-              if (variant === 'epoxy') assert.match(h1, /epoxy flooring/);
-              if (variant === 'garage-doors') assert.match(h1, /garage door/);
-              if (variant === 'unknown') assert.doesNotMatch(h1, /unknown/);
-              const sizing = await page.evaluate(() => ({ width: document.documentElement.clientWidth, scroll: document.documentElement.scrollWidth }));
-              assert.ok(sizing.width <= 390 && sizing.scroll <= sizing.width + 1, JSON.stringify(sizing));
-              const form = page.locator('form');
-              await form.scrollIntoViewIfNeeded();
-              const box = await form.boundingBox();
-              assert.ok(box.x >= 0 && box.x + box.width <= 390, JSON.stringify(box));
-              assert.ok(await page.getByRole('button', { name: 'Submit application' }).isVisible());
-              console.log('Mobile variant passed:', variant, sizing);
+            for (const size of [{width:390,height:844,mobile:true},{width:1440,height:900,mobile:false}]) {
+              const page = await browser.newPage({viewport:{width:size.width,height:size.height},isMobile:size.mobile,deviceScaleFactor:size.mobile?2:1,hasTouch:size.mobile});
+              for (const variant of ['epoxy','garage-doors','roofing','unknown']) {
+                const response = await page.goto('http://127.0.0.1:3000/digital/growth-pilot?industry='+variant,{waitUntil:'networkidle'});
+                assert.equal(response.status(),200);
+                const headline=page.locator('h1');
+                await headline.waitFor();
+                const h1=await headline.innerText();
+                assert.match(h1,/Zero Management Fees/);
+                if(variant==='epoxy')assert.match(h1,/epoxy flooring/);
+                if(variant==='garage-doors')assert.match(h1,/garage door/);
+                if(variant==='roofing')assert.match(h1,/roofing/);
+                if(variant==='unknown')assert.doesNotMatch(h1,/unknown/);
+                const sizing=await page.evaluate(()=>({width:document.documentElement.clientWidth,scroll:document.documentElement.scrollWidth}));
+                assert.ok(sizing.width<=size.width&&sizing.scroll<=sizing.width+1,JSON.stringify(sizing));
+                const form=page.locator('form');
+                await form.scrollIntoViewIfNeeded();
+                const box=await form.boundingBox();
+                assert.ok(box.x>=0&&box.x+box.width<=size.width,JSON.stringify(box));
+                assert.ok(await page.getByRole('button',{name:'Submit application'}).isVisible());
+                const palette=await page.evaluate(()=>{
+                  const c=(sel,prop)=>getComputedStyle(document.querySelector(sel))[prop];
+                  return {accent:c('[data-growth-cta="hero_apply"]','backgroundColor'),section:c('#included','backgroundColor'),heroText:c('h1','color'),formText:c('form label','color'),mobile:getComputedStyle(document.querySelector('[data-growth-cta="mobile_apply"]').parentElement).display,canonical:document.querySelector('link[rel="canonical"]').href};
+                });
+                assert.equal(palette.accent,'rgb(245, 173, 66)');
+                assert.equal(palette.section,'rgb(255, 255, 255)');
+                assert.equal(palette.heroText,'rgb(255, 255, 255)');
+                assert.equal(palette.formText,'rgb(23, 23, 23)');
+                assert.equal(palette.mobile==='none',!size.mobile);
+                assert.equal(palette.canonical,'https://www.cybershieldau.com.au/digital/growth-pilot');
+                console.log('Digital visual checks passed:',size.width,variant,sizing,palette);
+                if(variant==='epoxy'){await page.evaluate(()=>window.scrollTo(0,0));await page.screenshot({path:'/tmp/digital-'+size.width+'.png',fullPage:true});}
+              }
+              await page.close();
             }
           } finally { await browser.close(); }
           JS
         env:
           NEXT_TELEMETRY_DISABLED: 1
+      - uses: actions/upload-artifact@v4
+        with:
+          name: digital-layout-screenshots
+          path: /tmp/digital-*.png

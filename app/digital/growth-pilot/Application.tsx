@@ -5,7 +5,7 @@ import {ArrowRight,CheckCircle2,LockKeyhole} from "lucide-react";
 import {industries,budgets,type GrowthState} from "@/lib/growth-pilot";
 import {submitGrowthApplication} from "./actions";
 import {trackGrowth} from "./Tracking";
-import s from "./pilot.module.css";
+import s from "../digital.module.css";
 const initial:GrowthState={status:"idle"};
 const messages:Partial<Record<GrowthState["status"],string>>={
  invalid:"Please check the highlighted fields and try again.",

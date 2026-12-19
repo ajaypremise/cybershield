@@ -18,3 +18,48 @@ jobs:
       - run: npm install --no-audit --no-fund
       - run: npx vitest run tests/growth-pilot.test.ts
       - run: npx eslint app/digital/growth-pilot lib/growth-pilot.ts tests/growth-pilot.test.ts
+  mobile:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-audit --no-fund
+      - run: npx prisma generate
+      - run: npm install --no-save --no-package-lock playwright
+      - run: npx playwright install --with-deps chromium
+      - run: |
+          npm run dev -- --hostname 127.0.0.1 > /tmp/growth-pilot-next.log 2>&1 &
+          for i in $(seq 1 60); do
+            if curl --max-time 15 -fsS http://127.0.0.1:3000/digital/growth-pilot > /dev/null; then break; fi
+            sleep 2
+          done
+          node --input-type=module <<'JS'
+          import { chromium } from 'playwright';
+          import assert from 'node:assert/strict';
+          const browser = await chromium.launch({ headless: true });
+          const page = await browser.newPage({ viewport: { width: 390, height: 844 }, isMobile: true, deviceScaleFactor: 2, hasTouch: true });
+          try {
+            for (const variant of ['epoxy', 'garage-doors', 'unknown']) {
+              const response = await page.goto('http://127.0.0.1:3000/digital/growth-pilot?industry=' + variant, { waitUntil: 'networkidle' });
+              assert.equal(response.status(), 200);
+              await page.locator('h1').waitFor();
+              const h1 = await page.locator('h1').innerText();
+              assert.match(h1, /Zero Management Fees/);
+              if (variant === 'epoxy') assert.match(h1, /epoxy flooring/);
+              if (variant === 'garage-doors') assert.match(h1, /garage door/);
+              if (variant === 'unknown') assert.doesNotMatch(h1, /unknown/);
+              const sizing = await page.evaluate(() => ({ width: document.documentElement.clientWidth, scroll: document.documentElement.scrollWidth }));
+              assert.ok(sizing.width <= 390 && sizing.scroll <= sizing.width + 1, JSON.stringify(sizing));
+              const form = page.locator('form');
+              await form.scrollIntoViewIfNeeded();
+              const box = await form.boundingBox();
+              assert.ok(box.x >= 0 && box.x + box.width <= 390, JSON.stringify(box));
+              assert.ok(await page.getByRole('button', { name: 'Submit application' }).isVisible());
+              console.log('Mobile variant passed:', variant, sizing);
+            }
+          } finally { await browser.close(); }
+          JS
+        env:
+          NEXT_TELEMETRY_DISABLED: 1

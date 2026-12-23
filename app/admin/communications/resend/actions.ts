@@ -24,11 +24,11 @@ export async function resendOriginalConfirmation(form:FormData){
  try {
   const content=confirmationContent(purchase);
   const pdf=await generateCustomerConfirmationPdf(content.pdf);
-  emailId=await sendPurchaseConfirmation(purchase.customer.email,content.email,pdf);
+  emailId=await sendPurchaseConfirmation(purchase.customer.email,content.email,pdf,attempt.idempotencyKey);
  } catch {
   await prisma.confirmationSend.update({where:{id:attempt.id},data:{status:"FAILED",completedAt:new Date()}});
   redirect(`${back}?error=Resend%20failed.%20Review%20history`);
  }
  try {await prisma.confirmationSend.update({where:{id:attempt.id},data:{status:"SENT",resendEmailId:emailId,completedAt:new Date()}});}catch{redirect(`${back}?error=Provider%20accepted%20email%20but%20history%20update%20failed.%20Do%20not%20resend`);}
- redirect(`${back}?success=Original%20confirmation%20accepted%20by%20email%20provider`);
+ redirect(`${back}?success=Confirmation%20accepted%20by%20email%20provider`);
 }

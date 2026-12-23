@@ -1,17 +1,22 @@
-import { describe, expect, it } from "vitest";
-import { customerCommunicationSubject, customerCommunicationText, type CommunicationDetails } from "@/lib/customer-communications";
-const base:CommunicationDetails={customerName:"Example Customer",customerId:"CS-2026-000042",service:"NETWORK_SECURITY",amount:"A$299.00",years:2,message:"Thank you",intro:"Approved introduction"};
-describe("customer communications",()=>{
- it("retains the permanent customer ID and service selection",()=>{
-  expect(customerCommunicationSubject(base)).toContain("CS-2026-000042");
-  expect(customerCommunicationText(base)).toContain("Network Security");
-  expect(customerCommunicationText({...base,service:"IDENTITY_IP_PROTECTOR"})).toContain("Identity & IP Protector");
+import { describe, expect, it, vi } from "vitest";
+vi.mock("@/lib/db",()=>({prisma:{adminAuditEvent:{findFirst:vi.fn().mockResolvedValue(null)}}}));
+import {getCustomerMessage, getCustomerMessagePreviews, isMessageKey, renderMessageBody} from "@/lib/customer-message-templates";
+const details={customerName:"Example Customer",customerId:"CS-2026-000042"};
+describe("customer message templates",()=>{
+ it("lists approved message types and rejects unknown types",async()=>{
+  const previews=await getCustomerMessagePreviews(details);
+  expect(previews.map(x=>x.key)).toEqual(["FIREWALL_6","SERVICE_UPDATE","SERVICE_FOLLOWUP"]);
+  expect(isMessageKey("unknown")).toBe(false);
+  for(const p of previews){expect(p.html).toContain(details.customerId);expect(p.text).toContain(details.customerId);expect(p.html).not.toContain("{{customerName}}");}
  });
- it("clearly labels proposed terms and preserves existing records",()=>{
-  const text=customerCommunicationText(base);
-  expect(text).toContain("Proposed amount: A$299.00");
-  expect(text).toContain("Proposed coverage: 2 years");
-  expect(text).toContain("existing purchases, coverage and agreements are unchanged");
-  expect(text).toContain("Approved introduction");
+ it("does not claim an upgrade or new purchase",async()=>{
+  const p=await getCustomerMessage("SERVICE_UPDATE",details);
+  expect(p.text).toContain("No purchase, upgrade or change has been made");
+ });
+ it("escapes customer and admin-entered text and binds a preview to customer details",async()=>{
+  const content=renderMessageBody("<script>","<img src=x>",{...details,customerName:"A < B"});
+  expect(content.html).not.toContain("<script>");expect(content.html).not.toContain("<img src=x>");expect(content.html).toContain("A &lt; B");
+  const one=await getCustomerMessage("SERVICE_FOLLOWUP",details),two=await getCustomerMessage("SERVICE_FOLLOWUP",{...details,customerName:"Changed"});
+  expect(one.version).not.toBe(two.version);
  });
 });
